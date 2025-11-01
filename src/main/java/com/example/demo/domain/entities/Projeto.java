@@ -8,18 +8,19 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.persistence.GeneratedValue;
+import java.util.Set;
 
 @Data
 @NoArgsConstructor
@@ -27,43 +28,28 @@ import jakarta.persistence.GeneratedValue;
 @Builder
 @Entity
 @Table(name = "projetos")
-public class Projeto {
+public class Projeto extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
+    @NotBlank(message = "O nome é obrigatório")
     @Column(name = "nome", nullable = false)
     private String nome;
 
+    @NotNull(message = "O status é obrigatório")
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @ManyToOne
-    @JoinColumn(name = "responsavel_id")
-    private Responsavel responsavel;
+    @Size(min = 1, message = "O projeto deve ter pelo menos um responsável")
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "projeto_responsavel",
+        joinColumns = @JoinColumn(name = "projeto_id"),
+        inverseJoinColumns = @JoinColumn(name = "responsavel_id")
+    )
+    private Set<Responsavel> responsaveis;
 
     private LocalDateTime dataInicio;
     private LocalDateTime dataPrevisaoTermino;
     private LocalDateTime dataInicioRealizado;
     private LocalDateTime dataTerminoRealizado;
-
-    private LocalDateTime dataCriacao;
-    private LocalDateTime dataAtualizacao;
-    private String usuarioCriacao;
-    private String usuarioAlteracao;
-    
-    @PrePersist
-    public void prePersist() {
-        dataCriacao = LocalDateTime.now();
-        usuarioCriacao = "admin"; //TODO: pegar usuario logado
-            
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        dataAtualizacao = LocalDateTime.now();
-        usuarioAlteracao = "admin"; //TODO: pegar usuario logado
-    }
 
 }

@@ -4,17 +4,14 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import jakarta.persistence.GeneratedValue;
-
-import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -27,27 +24,12 @@ public class Secretaria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "O nome é obrigatório")
     private String nome;
 
-    @Email
+    @Email(message = "O email deve ser válido")
+    @NotBlank(message = "O email é obrigatório")
     @Column(unique = true)
     private String email;
 
-    private LocalDateTime dataCriacao;
-    private LocalDateTime dataAtualizacao;
-    private String usuarioCriacao;
-    private String usuarioAlteracao;
-    
-    @PrePersist
-    public void prePersist() {
-        dataCriacao = LocalDateTime.now();
-        usuarioCriacao = "admin"; //TODO: pegar usuario logado
-            
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        dataAtualizacao = LocalDateTime.now();
-        usuarioAlteracao = "admin"; //TODO: pegar usuario logado
-    }
 }

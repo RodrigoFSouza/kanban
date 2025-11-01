@@ -41,7 +41,7 @@ public class ProjetoServiceImpl implements ProjetoService {
                 
         projetoExistente.setNome(projeto.getNome());
         projetoExistente.setStatus(projeto.getStatus());
-        projetoExistente.setResponsavel(projeto.getResponsavel());
+        projetoExistente.setResponsaveis(projeto.getResponsaveis());
         projetoRepository.save(projetoExistente);        
     }
 
