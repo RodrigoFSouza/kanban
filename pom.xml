@@ -58,6 +58,12 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- VALIDATION -->
+		<dependency>
+			<groupId>jakarta.validation</groupId>
+			<artifactId>jakarta.validation-api</artifactId>
+		</dependency>
+
 		<!-- TEST -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
