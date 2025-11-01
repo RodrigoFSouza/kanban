@@ -12,6 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,5 +47,23 @@ public class Projeto {
     private LocalDateTime dataPrevisaoTermino;
     private LocalDateTime dataInicioRealizado;
     private LocalDateTime dataTerminoRealizado;
+
+    private LocalDateTime dataCriacao;
+    private LocalDateTime dataAtualizacao;
+    private String usuarioCriacao;
+    private String usuarioAlteracao;
     
+    @PrePersist
+    public void prePersist() {
+        dataCriacao = LocalDateTime.now();
+        usuarioCriacao = "admin"; //TODO: pegar usuario logado
+            
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        dataAtualizacao = LocalDateTime.now();
+        usuarioAlteracao = "admin"; //TODO: pegar usuario logado
+    }
+
 }
