@@ -29,6 +29,7 @@ public class Responsavel {
     private Long id;
 
     private String nome;
+    private String email;
     private String cargo;
     private String secretaria;
 
