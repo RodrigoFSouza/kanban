@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -18,7 +19,7 @@ import jakarta.persistence.GeneratedValue;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "secretarias")
+@Table(name = "secretarias", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
 public class Secretaria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

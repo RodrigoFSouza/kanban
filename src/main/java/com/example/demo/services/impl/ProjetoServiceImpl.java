@@ -1,12 +1,17 @@
 package com.example.demo.services.impl;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
 import com.example.demo.domain.entities.Projeto;
+import com.example.demo.domain.entities.Responsavel;
 import com.example.demo.domain.exceptions.EntityNotFoundException;
+import com.example.demo.domain.graphql.inputs.ProjetoInput;
 import com.example.demo.repositories.ProjetoRepository;
+import com.example.demo.repositories.ResponsavelRepository;
 import com.example.demo.services.ProjetoService;
 
 import lombok.RequiredArgsConstructor;
@@ -16,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 public class ProjetoServiceImpl implements ProjetoService {
 
     private final ProjetoRepository projetoRepository;
+    private final ResponsavelRepository responsavelRepository;
     private static final String PROJETO_NAO_ENCONTRADO = "Projeto com ID %d não encontrado.";
 
     @Override
@@ -30,19 +36,28 @@ public class ProjetoServiceImpl implements ProjetoService {
     }
 
     @Override
-    public Projeto criarProjeto(Projeto projeto) {
-        return projetoRepository.save(projeto);
+    public Projeto criarProjeto(ProjetoInput projeto) {
+        Set<Responsavel> responsaveis = new HashSet<>(responsavelRepository.findAllById(projeto.getResponsaveisIds()));
+
+        Projeto projetoEntity = Projeto.builder()
+                .nome(projeto.getNome())
+                .status(projeto.getStatus())
+                .responsaveis(responsaveis)
+                .build();
+        
+        return projetoRepository.save(projetoEntity);
     }
 
     @Override
-    public void atualizarProjeto(Long id, Projeto projeto) {
+    public Projeto atualizarProjeto(Long id, ProjetoInput projeto) {
         Projeto projetoExistente = projetoRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(String.format(PROJETO_NAO_ENCONTRADO, id)));
                 
         projetoExistente.setNome(projeto.getNome());
         projetoExistente.setStatus(projeto.getStatus());
-        projetoExistente.setResponsaveis(projeto.getResponsaveis());
-        projetoRepository.save(projetoExistente);        
+        Set<Responsavel> responsaveis = new HashSet<>(responsavelRepository.findAllById(projeto.getResponsaveisIds()));
+        projetoExistente.setResponsaveis(responsaveis);
+        return projetoRepository.save(projetoExistente);        
     }
 
     @Override

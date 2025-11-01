@@ -1,0 +1,76 @@
+type Query {
+  listarProjetos: [Projeto]
+  buscarProjetoPorId(id: ID!): Projeto
+  listarResponsaveis: [Responsavel]
+  buscarResponsavelPorId(id: ID!): Responsavel
+  listarSecretarias: [Secretaria]
+  buscarSecretariaPorId(id: ID!): Secretaria
+}
+
+type Mutation {
+  criarProjeto(input: ProjetoInput!): Projeto
+  atualizarProjeto(id: ID!, input: ProjetoInput!): Projeto
+  deletarProjeto(id: ID!): Boolean
+  criarResponsavel(input: ResponsavelInput!): Responsavel
+  atualizarResponsavel(id: ID!, input: ResponsavelInput!): Responsavel
+  deletarResponsavel(id: ID!): Boolean
+  criarSecretaria(input: SecretariaInput!): Secretaria
+  atualizarSecretaria(id: ID!, input: SecretariaInput!): Secretaria
+  deletarSecretaria(id: ID!): Boolean
+}
+
+type Projeto {
+  id: ID!
+  nome: String!
+  status: Status!
+  responsaveis: [Responsavel]
+  dataInicioPrevisto: String
+  dataTerminoPrevisto: String
+  dataInicioRealizado: String
+  dataTerminoRealizado: String
+  diasAtraso: Int
+  percentualTempoRestante: Float
+}
+
+type Responsavel {
+  id: ID!
+  nome: String!
+  email: String!
+  cargo: String
+  secretaria: Secretaria
+}
+
+type Secretaria {
+  id: ID!
+  nome: String!
+  email: String!
+}
+
+enum Status {
+  INICIAR
+  ANDAMENTO
+  ATRASADO
+  CONCLUIDO
+}
+
+input ProjetoInput {
+  nome: String!
+  status: Status
+  responsaveisIds: [ID!]
+  dataInicioPrevisto: String
+  dataTerminoPrevisto: String
+  dataInicioRealizado: String
+  dataTerminoRealizado: String
+}
+
+input ResponsavelInput {
+  nome: String!
+  email: String!
+  cargo: String
+  secretariaId: ID
+}
+
+input SecretariaInput {
+  nome: String!
+  email: String!
+}

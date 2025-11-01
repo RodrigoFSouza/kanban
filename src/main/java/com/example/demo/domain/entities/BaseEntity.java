@@ -8,6 +8,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,15 +28,19 @@ public abstract class BaseEntity {
     private Long id;
 
     @CreatedDate
+    @Column(name = "data_criacao")
     private LocalDateTime dataCriacao;
 
     @LastModifiedDate
+    @Column(name = "data_atualizacao")
     private LocalDateTime dataAtualizacao;
 
     @CreatedBy
+    @Column(name = "usuario_criacao")
     private String usuarioCriacao;
 
     @LastModifiedBy    
+    @Column(name = "usuario_atualizacao")
     private String usuarioAtualizacao;
     
     @PrePersist

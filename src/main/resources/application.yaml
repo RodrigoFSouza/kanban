@@ -4,8 +4,8 @@ spring:
   datasource:
     driver-class-name: org.h2.Driver
     username: sa
-    url: jdbc:h2:mem:kanbandb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     password: 'root'
+    url: jdbc:h2:mem:kanban_db;DB_CLOSE_DELAY=-1;MODE=MySQL
   jackson:
     date-format: yyyy-MM-dd
     time-zone: UTC
@@ -18,4 +18,9 @@ spring:
       enabled: 'false'
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate    
+  sql:
+    init:
+      mode: always              # executa sempre ao subir a aplicação
+      schema-locations: classpath:db/create_tables.sql
+      data-locations: classpath:db/insert_data.sql
