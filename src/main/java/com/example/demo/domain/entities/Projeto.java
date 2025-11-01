@@ -1,5 +1,7 @@
 package com.example.demo.domain.entities;
 
+import java.time.LocalDateTime;
+
 import com.example.demo.domain.constants.Status;
 
 import jakarta.persistence.Column;
@@ -38,4 +40,10 @@ public class Projeto {
     @ManyToOne
     @JoinColumn(name = "responsavel_id")
     private Responsavel responsavel;
+
+    private LocalDateTime dataInicio;
+    private LocalDateTime dataPrevisaoTermino;
+    private LocalDateTime dataInicioRealizado;
+    private LocalDateTime dataTerminoRealizado;
+    
 }
