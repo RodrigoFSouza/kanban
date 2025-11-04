@@ -76,5 +76,5 @@ input SecretariaInput {
 }
 
 input StatusProjetoInput {
-  novoStatus: StatusProjeto!
+  novoStatus: Status!
 }
