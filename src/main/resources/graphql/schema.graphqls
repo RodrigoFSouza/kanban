@@ -74,3 +74,7 @@ input SecretariaInput {
   nome: String!
   email: String!
 }
+
+input StatusProjetoInput {
+  novoStatus: StatusProjeto!
+}
