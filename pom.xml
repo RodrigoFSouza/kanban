@@ -107,6 +107,14 @@
 						<goals>
 							<goal>report</goal>
 						</goals>
+						<configuration>
+							<excludes>
+								<exclude>com/example/demo/domain/entities/**</exclude>
+								<exclude>com/example/demo/domain/exceptions/**</exclude>
+								<exclude>com/example/demo/domain/mappers/**</exclude>
+								<exclude>com/example/demo/repositories/specifications/**</exclude>
+							</excludes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
