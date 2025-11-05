@@ -2,18 +2,26 @@ package com.example.demo.services.impl;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.domain.constants.Status;
 import com.example.demo.domain.entities.Projeto;
 import com.example.demo.domain.entities.Responsavel;
 import com.example.demo.domain.exceptions.EntityNotFoundException;
+import com.example.demo.domain.graphql.inputs.PaginacaoInput;
+import com.example.demo.domain.graphql.inputs.ProjetoFiltro;
 import com.example.demo.domain.graphql.inputs.ProjetoInput;
+import com.example.demo.domain.graphql.outputs.Paginacao;
+import com.example.demo.domain.mappers.PageMapper;
 import com.example.demo.repositories.ProjetoRepository;
 import com.example.demo.repositories.ResponsavelRepository;
+import com.example.demo.repositories.specifications.ProjetoSpecification;
 import com.example.demo.services.ProjetoService;
 
 import lombok.RequiredArgsConstructor;
@@ -24,11 +32,15 @@ public class ProjetoServiceImpl implements ProjetoService {
 
     private final ProjetoRepository projetoRepository;
     private final ResponsavelRepository responsavelRepository;
+    private final PageMapper pageMapper;
     private static final String PROJETO_NAO_ENCONTRADO = "Projeto com ID %d não encontrado.";
 
     @Override
-    public List<Projeto> buscarTodosProjetos() {
-        return projetoRepository.findAll();
+    public Paginacao<Projeto> buscarTodosProjetos(ProjetoFiltro filtro, PaginacaoInput paginacao) {
+        Pageable pageable = PageRequest.of(paginacao.numero(), paginacao.tamanho());
+        Specification<Projeto> spec = ProjetoSpecification.comFiltros(filtro);
+        Page<Projeto> page = projetoRepository.findAll(spec, pageable);
+        return pageMapper.toPaginacao(page);
     }
 
     @Override

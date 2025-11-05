@@ -1,6 +1,5 @@
 package com.example.demo.controller;
 
-import java.util.List;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -8,7 +7,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
 import com.example.demo.domain.entities.Secretaria;
+import com.example.demo.domain.graphql.inputs.PaginacaoInput;
+import com.example.demo.domain.graphql.inputs.SecretariaFiltro;
 import com.example.demo.domain.graphql.inputs.SecretariaInput;
+import com.example.demo.domain.graphql.outputs.Paginacao;
 import com.example.demo.services.SecretariaService;
 
 import lombok.RequiredArgsConstructor;
@@ -19,12 +21,12 @@ import lombok.extern.slf4j.Slf4j;
 @Validated
 @Slf4j
 public class SecretariaGraphqlController {
-      private final SecretariaService secretariaService;
+    private final SecretariaService secretariaService;
 
     @QueryMapping
-    public List<Secretaria> listarSecretarias() {
-        log.info("Listando todas as secretarias...");
-        return secretariaService.buscarTodasSecretarias();
+    public Paginacao<Secretaria> listarSecretarias(@Argument SecretariaFiltro filtro, @Argument PaginacaoInput paginacao) {
+        log.info("Listando secretarias com filtros: {}", filtro);
+        return secretariaService.buscarTodasSecretarias(filtro, paginacao);
     }
 
     @QueryMapping

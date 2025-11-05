@@ -1,6 +1,5 @@
 package com.example.demo.controller;
 
-import java.util.List;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -8,7 +7,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.annotation.Validated;
 
 import com.example.demo.domain.entities.Projeto;
+import com.example.demo.domain.graphql.inputs.PaginacaoInput;
+import com.example.demo.domain.graphql.inputs.ProjetoFiltro;
 import com.example.demo.domain.graphql.inputs.ProjetoInput;
+import com.example.demo.domain.graphql.outputs.Paginacao;
 import com.example.demo.services.ProjetoService;
 
 import lombok.RequiredArgsConstructor;
@@ -20,12 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ProjetoGraphqlController {
 
-    private final ProjetoService projetoService;    
+    private final ProjetoService projetoService;
 
     @QueryMapping
-    public List<Projeto> listarProjetos() {
-        log.info("Listando todos os projetos...");
-        return projetoService.buscarTodosProjetos();
+    public Paginacao<Projeto> listarProjetos(@Argument ProjetoFiltro filtro, @Argument PaginacaoInput paginacao) {
+        log.info("Listando projetos com filtros: {}", filtro);
+        return projetoService.buscarTodosProjetos(filtro, paginacao);
     }
 
     @QueryMapping

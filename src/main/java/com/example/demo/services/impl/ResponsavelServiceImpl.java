@@ -1,15 +1,22 @@
 package com.example.demo.services.impl;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.domain.entities.Responsavel;
 import com.example.demo.domain.entities.Secretaria;
 import com.example.demo.domain.exceptions.EntityNotFoundException;
+import com.example.demo.domain.graphql.inputs.PaginacaoInput;
+import com.example.demo.domain.graphql.inputs.ResponsavelFiltro;
 import com.example.demo.domain.graphql.inputs.ResponsavelInput;
+import com.example.demo.domain.graphql.outputs.Paginacao;
+import com.example.demo.domain.mappers.PageMapper;
 import com.example.demo.repositories.ResponsavelRepository;
 import com.example.demo.repositories.SecretariaRepository;
+import com.example.demo.repositories.specifications.ResponsavelSpecification;
 import com.example.demo.services.ResponsavelService;
 
 import lombok.RequiredArgsConstructor;
@@ -23,11 +30,14 @@ public class ResponsavelServiceImpl implements ResponsavelService {
 
     private final ResponsavelRepository responsavelRepository;
     private final SecretariaRepository secretariaRepository;
-    
+    private final PageMapper pageMapper;
 
     @Override
-    public List<Responsavel> buscarTodosResponsaveis() {
-        return responsavelRepository.findAll();
+    public Paginacao<Responsavel> buscarTodosResponsaveis(ResponsavelFiltro filtro, PaginacaoInput paginacao) {
+        Pageable pageable = PageRequest.of(paginacao.numero(), paginacao.tamanho());
+        Specification<Responsavel> spec = ResponsavelSpecification.comFiltros(filtro);
+        Page<Responsavel> page = responsavelRepository.findAll(spec, pageable);
+        return pageMapper.toPaginacao(page);
     }
 
     @Override

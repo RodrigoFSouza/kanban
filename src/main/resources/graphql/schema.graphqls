@@ -1,9 +1,9 @@
 type Query {
-  listarProjetos: [Projeto]
+  listarProjetos(filtro: ProjetoFiltro, paginacao: PaginacaoInput!): PaginacaoProjeto!
   buscarProjetoPorId(id: ID!): Projeto
-  listarResponsaveis: [Responsavel]
+  listarResponsaveis(filtro: ResponsavelFiltro, paginacao: PaginacaoInput!): PaginacaoResponsavel!
   buscarResponsavelPorId(id: ID!): Responsavel
-  listarSecretarias: [Secretaria]
+  listarSecretarias(filtro: SecretariaFiltro, paginacao: PaginacaoInput!): PaginacaoSecretaria!
   buscarSecretariaPorId(id: ID!): Secretaria
 }
 
@@ -78,3 +78,44 @@ input SecretariaInput {
 input StatusProjetoInput {
   novoStatus: Status!
 }
+
+input PaginacaoInput {
+  numero: Int!
+  tamanho: Int!
+}
+
+input ProjetoFiltro {
+  nome: String
+  status: String
+  responsaveisId: [ID!]
+}
+
+input ResponsavelFiltro {
+  nome: String
+  email: String
+  cargo: String
+}
+
+input SecretariaFiltro {
+  nome: String
+  email: String
+}
+
+type PaginacaoProjeto {
+  conteudo: [Projeto!]!
+  totalElementos: Int!
+  totalPaginas: Int!
+}
+
+type PaginacaoResponsavel {
+  conteudo: [Responsavel!]!
+  totalElementos: Int!
+  totalPaginas: Int!
+}
+
+type PaginacaoSecretaria {
+  conteudo: [Secretaria!]!
+  totalElementos: Int!
+  totalPaginas: Int!
+}
+
