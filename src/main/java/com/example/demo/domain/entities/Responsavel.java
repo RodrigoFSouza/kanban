@@ -46,7 +46,6 @@ public class Responsavel extends BaseEntity {
     @JoinColumn(name = "secretaria_id")
     private Secretaria secretaria;
 
-
     @ManyToMany(mappedBy = "responsaveis")
     private Set<Projeto> projetos;
 }

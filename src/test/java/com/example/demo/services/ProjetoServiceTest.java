@@ -1,5 +1,7 @@
 package com.example.demo.services;
 
+import com.example.demo.domain.graphql.inputs.StatusProjetoInput;
+import com.example.demo.utils.ProjetoTestBuilder;
 import com.example.demo.utils.ResponsavelTestCreate;
 import com.example.demo.utils.SecretariaTestCreate;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +29,7 @@ import com.example.demo.repositories.ProjetoRepository;
 import com.example.demo.repositories.ResponsavelRepository;
 import com.example.demo.services.impl.ProjetoServiceImpl;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -44,6 +47,12 @@ class ProjetoServiceTest {
     private ProjetoRepository projetoRepository;
 
     @Mock
+    private ProjetoStatusService projetoStatusService;
+
+    @Mock
+    private CalculoTempoRestanteService calculoTempoRestanteService;
+
+    @Mock
     private ResponsavelRepository responsavelRepository;
 
     @Mock
@@ -57,6 +66,7 @@ class ProjetoServiceTest {
     private Secretaria secretaria;
     private ProjetoInput projetoInput;
     private PaginacaoInput paginacaoInput;
+    private StatusProjetoInput statusProjetoInput;
     private ProjetoFiltro filtro;
     private Set<Responsavel> responsaveis;
 
@@ -69,17 +79,14 @@ class ProjetoServiceTest {
         responsaveis = new HashSet<>();
         responsaveis.add(responsavel);
 
-        projeto = Projeto.builder()
-                .nome("Projeto Teste")
-                .status(Status.INICIAR)
-                .responsaveis(responsaveis)
-                .build();
+        projeto = ProjetoTestBuilder.builder().build().build();
         projeto.setId(1L);
 
         projetoInput = new ProjetoInput();
         projetoInput.setNome("Projeto Teste");
         projetoInput.setStatus(Status.INICIAR);
         projetoInput.setResponsaveisIds(Arrays.asList(1L));
+        statusProjetoInput = statusProjetoInput.builder().novoStatus(Status.ANDAMENTO).build();
 
         paginacaoInput = new PaginacaoInput(0, 10);
         filtro = new ProjetoFiltro(null, null, null);
@@ -105,6 +112,7 @@ class ProjetoServiceTest {
     @Test
     void buscarProjeto() {
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
+        when(calculoTempoRestanteService.calcular(projeto)).thenReturn(BigDecimal.valueOf(30.00));
 
         Projeto resultado = projetoService.buscarProjeto(1L);
 
@@ -148,13 +156,13 @@ class ProjetoServiceTest {
         inputAtualizado.setNome("Projeto Atualizado");
 
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
         assertNotNull(resultado);
         verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
     }
 
     @Test
@@ -173,14 +181,14 @@ class ProjetoServiceTest {
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
         when(responsavelRepository.findAllById(Arrays.asList(1L, 2L)))
                 .thenReturn(Arrays.asList(responsavel, responsavel2));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
         assertNotNull(resultado);
         verify(projetoRepository, times(1)).findById(1L);
         verify(responsavelRepository, times(1)).findAllById(Arrays.asList(1L, 2L));
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
     }
 
     @Test
@@ -188,94 +196,43 @@ class ProjetoServiceTest {
         ProjetoInput inputAtualizado = new ProjetoInput();
         inputAtualizado.setStatus(Status.INICIAR);
 
+        Projeto projetoAtualizado = ProjetoTestBuilder.builder().build().build();
+        projetoAtualizado.setId(1L);
+        projetoAtualizado.setStatus(Status.INICIAR);
+
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
+        when(projetoStatusService.alterarStatus(eq(1L), any(StatusProjetoInput.class))).thenReturn(projetoAtualizado);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
         assertNotNull(resultado);
         assertEquals(Status.INICIAR, resultado.getStatus());
         verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
+        verify(projetoStatusService, times(1)).alterarStatus(eq(1L), any(StatusProjetoInput.class));
     }
 
     @Test
     void atualizarProjetoParaStatusAndamento() {
-        LocalDateTime dataFutura = LocalDateTime.now().plusDays(10);
-        LocalDateTime dataInicio = LocalDateTime.now().minusDays(1);
-
         ProjetoInput inputAtualizado = new ProjetoInput();
         inputAtualizado.setStatus(Status.ANDAMENTO);
-        inputAtualizado.setDataInicioPrevisto(dataInicio.toString());
-        inputAtualizado.setDataTerminoPrevisto(dataFutura.toString());
+
+        Projeto projetoAtualizado = ProjetoTestBuilder.builder().build().build();
+        projetoAtualizado.setId(1L);
+        projetoAtualizado.setStatus(Status.ANDAMENTO);
 
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
+        when(projetoStatusService.alterarStatus(eq(1L), any(StatusProjetoInput.class))).thenReturn(projetoAtualizado);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
         assertNotNull(resultado);
         assertEquals(Status.ANDAMENTO, resultado.getStatus());
         verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
-    }
-
-    @Test
-    void atualizarProjetoParaStatusAndamentoSemDataInicioPrevisto() {
-        ProjetoInput inputAtualizado = new ProjetoInput();
-        inputAtualizado.setStatus(Status.ANDAMENTO);
-        inputAtualizado.setDataTerminoPrevisto(LocalDateTime.now().plusDays(10).toString());
-
-        when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> projetoService.atualizarProjeto(1L, inputAtualizado)
-        );
-
-        assertEquals("Data de início previsto é obrigatória para status ANDAMENTO", exception.getMessage());
-        verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, never()).save(any());
-    }
-
-    @Test
-    void atualizarProjetoParaStatusAndamentoSemDataTerminoPrevisto() {
-        ProjetoInput inputAtualizado = new ProjetoInput();
-        inputAtualizado.setStatus(Status.ANDAMENTO);
-        inputAtualizado.setDataInicioPrevisto(LocalDateTime.now().minusDays(1).toString());
-
-        when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> projetoService.atualizarProjeto(1L, inputAtualizado)
-        );
-
-        assertEquals("Data de término previsto é obrigatória para status ANDAMENTO", exception.getMessage());
-        verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, never()).save(any());
-    }
-
-    @Test
-    void atualizarProjetoParaStatusAndamentoComDataTerminoNoPassado() {
-        LocalDateTime dataPassada = LocalDateTime.now().minusDays(1);
-        LocalDateTime dataInicio = LocalDateTime.now().minusDays(5);
-
-        ProjetoInput inputAtualizado = new ProjetoInput();
-        inputAtualizado.setStatus(Status.ANDAMENTO);
-        inputAtualizado.setDataInicioPrevisto(dataInicio.toString());
-        inputAtualizado.setDataTerminoPrevisto(dataPassada.toString());
-
-        when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> projetoService.atualizarProjeto(1L, inputAtualizado)
-        );
-
-        assertEquals("Data de término previsto deve ser maior que a data atual", exception.getMessage());
-        verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, never()).save(any());
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
+        verify(projetoStatusService, times(1)).alterarStatus(eq(1L), any(StatusProjetoInput.class));
     }
 
     @Test
@@ -283,8 +240,14 @@ class ProjetoServiceTest {
         ProjetoInput inputAtualizado = new ProjetoInput();
         inputAtualizado.setStatus(Status.CONCLUIDO);
 
+        Projeto projetoAtualizado = ProjetoTestBuilder.builder().build().build();
+        projetoAtualizado.setId(1L);
+        projetoAtualizado.setStatus(Status.CONCLUIDO);
+        projetoAtualizado.setDataTerminoRealizado(LocalDateTime.now());
+
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
+        when(projetoStatusService.alterarStatus(eq(1L), any(StatusProjetoInput.class))).thenReturn(projetoAtualizado);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
@@ -292,48 +255,30 @@ class ProjetoServiceTest {
         assertEquals(Status.CONCLUIDO, resultado.getStatus());
         assertNotNull(resultado.getDataTerminoRealizado());
         verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
+        verify(projetoStatusService, times(1)).alterarStatus(eq(1L), any(StatusProjetoInput.class));
     }
 
     @Test
-    void atualizarProjetoParaStatusAtrasadoValido() {
-        LocalDateTime dataPassada = LocalDateTime.now().minusDays(5);
-        projeto.setDataInicioPrevisto(dataPassada);
-        projeto.setDataInicioRealizado(null);
-
+    void atualizarProjetoParaStatusAtrasado() {
         ProjetoInput inputAtualizado = new ProjetoInput();
         inputAtualizado.setStatus(Status.ATRASADO);
 
+        Projeto projetoAtualizado = ProjetoTestBuilder.builder().build().build();
+        projetoAtualizado.setId(1L);
+        projetoAtualizado.setStatus(Status.ATRASADO);
+
         when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-        when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
+        when(projetoRepository.saveAndFlush(any(Projeto.class))).thenReturn(projeto);
+        when(projetoStatusService.alterarStatus(eq(1L), any(StatusProjetoInput.class))).thenReturn(projetoAtualizado);
 
         Projeto resultado = projetoService.atualizarProjeto(1L, inputAtualizado);
 
         assertNotNull(resultado);
         assertEquals(Status.ATRASADO, resultado.getStatus());
         verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, times(1)).save(any(Projeto.class));
-    }
-
-    @Test
-    void atualizarProjetoParaStatusAtrasadoInvalido() {
-        LocalDateTime dataFutura = LocalDateTime.now().plusDays(5);
-        projeto.setDataInicioPrevisto(dataFutura);
-        projeto.setDataInicioRealizado(null);
-
-        ProjetoInput inputAtualizado = new ProjetoInput();
-        inputAtualizado.setStatus(Status.ATRASADO);
-
-        when(projetoRepository.findById(1L)).thenReturn(Optional.of(projeto));
-
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> projetoService.atualizarProjeto(1L, inputAtualizado)
-        );
-
-        assertTrue(exception.getMessage().contains("não atende aos critérios para status ATRASADO"));
-        verify(projetoRepository, times(1)).findById(1L);
-        verify(projetoRepository, never()).save(any());
+        verify(projetoRepository, times(1)).saveAndFlush(any(Projeto.class));
+        verify(projetoStatusService, times(1)).alterarStatus(eq(1L), any(StatusProjetoInput.class));
     }
 
     @Test

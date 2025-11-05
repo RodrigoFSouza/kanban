@@ -5,15 +5,7 @@ import java.time.LocalDateTime;
 
 import com.example.demo.domain.constants.Status;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -42,10 +34,10 @@ public class Projeto extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @Column(name = "dias_atraso")
-    private Integer diasAtraso;
+    @Transient
+    private Long diasAtraso;
 
-    @Column(name = "percentual_tempo_restante")
+    @Transient
     private BigDecimal percentualTempoRestante;
 
     @Column(name = "data_inicio_previsto")

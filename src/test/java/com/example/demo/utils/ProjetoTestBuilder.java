@@ -25,7 +25,7 @@ public class ProjetoTestBuilder {
     private Status status = Status.INICIAR;
     
     @Builder.Default
-    private Integer diasAtraso = 0;
+    private Long diasAtraso = 0L;
     
     @Builder.Default
     private BigDecimal percentualTempoRestante = BigDecimal.valueOf(100.0);
@@ -90,7 +90,7 @@ public class ProjetoTestBuilder {
                 .dataInicioPrevisto(AGORA.minusDays(20))
                 .dataPrevisaoTermino(AGORA.minusDays(5))
                 .dataInicioRealizado(AGORA.minusDays(18))
-                .diasAtraso(5)
+                .diasAtraso(5L)
                 .percentualTempoRestante(BigDecimal.ZERO)
                 .build()
                 .build();

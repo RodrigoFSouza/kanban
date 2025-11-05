@@ -42,7 +42,7 @@ class ProjetoStatusServiceTest {
     @BeforeEach
     void setUp() {
         hoje = LocalDateTime.now();
-        input = new StatusProjetoInput();
+        input = StatusProjetoInput.builder().build();
     }
 
     @Test
