@@ -7,21 +7,46 @@ import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Component
 public class GraphQLExceptionHandler extends DataFetcherExceptionResolverAdapter {
 
     @Override
-    protected GraphQLError resolveToSingleError(Throwable ex,DataFetchingEnvironment env) {
+    protected GraphQLError resolveToSingleError(Throwable ex, DataFetchingEnvironment env) {
         if (ex instanceof InvalidStatusTransitionException) {
+            Map<String, Object> extensions = new HashMap<>();
+            extensions.put("status", 400);
+            extensions.put("message", ex.getMessage());
+
             return GraphqlErrorBuilder.newError(env)
                     .message(ex.getMessage())
                     .errorType(graphql.ErrorType.ValidationError)
+                    .extensions(extensions)
                     .build();
         }
-        
+
+        if (ex instanceof EntityNotFoundException) {
+            Map<String, Object> extensions = new HashMap<>();
+            extensions.put("status", 404);
+            extensions.put("message", ex.getMessage());
+
+            return GraphqlErrorBuilder.newError(env)
+                    .message(ex.getMessage())
+                    .errorType(graphql.ErrorType.DataFetchingException)
+                    .extensions(extensions)
+                    .build();
+        }
+
+        Map<String, Object> extensions = new HashMap<>();
+        extensions.put("status", 500);
+        extensions.put("message", "Erro interno do servidor");
+
         return GraphqlErrorBuilder.newError(env)
                 .message("Erro interno do servidor")
                 .errorType(graphql.ErrorType.DataFetchingException)
+                .extensions(extensions)
                 .build();
     }
 }

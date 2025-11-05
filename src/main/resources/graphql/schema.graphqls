@@ -10,6 +10,7 @@ type Query {
 type Mutation {
   criarProjeto(input: ProjetoInput!): Projeto
   atualizarProjeto(id: ID!, input: ProjetoInput!): Projeto
+  alterarStatusProjeto(id: ID!, novoStatus: StatusProjetoInput!): Projeto
   deletarProjeto(id: ID!): Boolean
   criarResponsavel(input: ResponsavelInput!): Responsavel
   atualizarResponsavel(id: ID!, input: ResponsavelInput!): Responsavel
@@ -25,7 +26,7 @@ type Projeto {
   status: Status!
   responsaveis: [Responsavel]
   dataInicioPrevisto: String
-  dataTerminoPrevisto: String
+  dataPrevisaoTermino: String
   dataInicioRealizado: String
   dataTerminoRealizado: String
   diasAtraso: Int
