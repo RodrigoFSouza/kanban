@@ -1,0 +1,12 @@
+# Ignora artefatos locais e metadados
+target/
+.git/
+.gitignore
+.claude/
+postman/
+
+# IDEs / OS
+.idea/
+.vscode/
+*.iml
+Thumbs.db

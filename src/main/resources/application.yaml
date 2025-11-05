@@ -24,3 +24,8 @@ spring:
       mode: always              # executa sempre ao subir a aplicação
       schema-locations: classpath:db/create_tables.sql
       data-locations: classpath:db/insert_data.sql
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,metrics
