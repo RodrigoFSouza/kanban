@@ -15,6 +15,7 @@ import com.example.demo.repositories.specifications.ProjetoSpecification;
 import com.example.demo.services.CalculoTempoRestanteService;
 import com.example.demo.services.ProjetoService;
 import com.example.demo.services.ProjetoStatusService;
+import com.example.demo.utils.CalcularDiasAtrasoProjeto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
@@ -45,7 +47,10 @@ public class ProjetoServiceImpl implements ProjetoService {
         Pageable pageable = PageRequest.of(paginacao.numero(), paginacao.tamanho());
         Specification<Projeto> spec = ProjetoSpecification.comFiltros(filtro);
         Page<Projeto> page = projetoRepository.findAll(spec, pageable);
-        page.getContent().forEach(this::setPercentualTempoRestanteEDiasDeAtraso);
+        page.getContent().forEach(projeto -> {
+            projeto.setPercentualTempoRestante(calculoTempoRestanteService.calcular(projeto));
+            setDiasAtraso(projeto);
+        });
         return pageMapper.toPaginacao(page);
     }
 
@@ -57,7 +62,8 @@ public class ProjetoServiceImpl implements ProjetoService {
         var projeto =  projetoRepository.findById(id).
                 orElseThrow(() -> new EntityNotFoundException(String.format(PROJETO_NAO_ENCONTRADO, id)));
 
-        setPercentualTempoRestanteEDiasDeAtraso(projeto);
+        projeto.setPercentualTempoRestante(calculoTempoRestanteService.calcular(projeto));
+        setDiasAtraso(projeto);
 
         return projeto;
     }
@@ -107,17 +113,9 @@ public class ProjetoServiceImpl implements ProjetoService {
         projetoRepository.delete(projetoExistente);
     }
 
-    private void setPercentualTempoRestanteEDiasDeAtraso(Projeto projeto) {
-        projeto.setPercentualTempoRestante(
-                calculoTempoRestanteService.calcular(projeto)
-        );
-
-        long diasAtraso = 0;
-
-        if (nonNull(projeto.getDataTerminoRealizado())) {
-            diasAtraso = ChronoUnit.DAYS.between(projeto.getDataTerminoRealizado(), LocalDateTime.now());
-            diasAtraso = Math.max(diasAtraso, 0);
-        }
+    private void setDiasAtraso(Projeto projeto) {
+        long diasAtraso = CalcularDiasAtrasoProjeto.calcularDiasAtrasoProjeto(projeto.getDataPrevisaoTermino(),
+                nonNull(projeto.getDataTerminoRealizado()) ? projeto.getDataTerminoRealizado() : LocalDateTime.now());
 
         projeto.setDiasAtraso(diasAtraso);
     }

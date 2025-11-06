@@ -13,22 +13,6 @@ import java.util.List;
 public interface ProjetoRepository extends JpaRepository<Projeto, Long>, JpaSpecificationExecutor<Projeto> {
 
     @Query("""
-        SELECT
-            p.status AS status,
-            AVG(
-                CASE
-                    WHEN p.dataTerminoRealizado IS NOT NULL THEN
-                        function('datediff', p.dataTerminoRealizado, p.dataPrevisaoTermino)
-                    ELSE
-                        function('datediff', CURRENT_DATE, p.dataPrevisaoTermino)
-                END
-            ) AS mediaDiasAtraso
-        FROM Projeto p
-        GROUP BY p.status
-        """)
-    List<MediaDiasAtrasoProjection> findMediaDiasAtrasoPorStatus();
-
-    @Query("""
            SELECT p.status as status, COUNT(p) as quantidade
             FROM Projeto p
             GROUP BY p.status
@@ -47,9 +31,6 @@ public interface ProjetoRepository extends JpaRepository<Projeto, Long>, JpaSpec
 
     @Query("SELECT COUNT(p) FROM Projeto p WHERE p.status = :status")
     Long countByStatus(Status status);
-
-    @Query("SELECT AVG(p.percentualTempoRestante) FROM Projeto p")
-    Double findProgressoMedio();
 
     interface MediaDiasAtrasoProjection {
         Status getStatus();
