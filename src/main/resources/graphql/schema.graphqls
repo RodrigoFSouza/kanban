@@ -5,6 +5,10 @@ type Query {
   buscarResponsavelPorId(id: ID!): Responsavel
   listarSecretarias(filtro: SecretariaFiltro, paginacao: PaginacaoInput!): PaginacaoSecretaria!
   buscarSecretariaPorId(id: ID!): Secretaria
+  mediaDiasAtrasoPorStatus: [MediaDiasAtrasoOutput!]!
+  quantidadeProjetosPorStatus: [QuantidadeProjetosPorStatusOutput!]!
+  projetosPorSecretaria: [ProjetosPorSecretariaOutput!]!
+  resumoGeral: ResumoGeralOutput!
 }
 
 type Mutation {
@@ -118,5 +122,30 @@ type PaginacaoSecretaria {
   conteudo: [Secretaria!]!
   totalElementos: Int!
   totalPaginas: Int!
+}
+
+type MediaDiasAtrasoOutput {
+  status: Status!
+  mediaDiasAtraso: Float!
+}
+
+type QuantidadeProjetosPorStatusOutput {
+  status: Status!
+  quantidade: Int!
+}
+
+type ProjetosPorSecretariaOutput {
+  secretariaId: ID!
+  secretariaNome: String!
+  quantidade: Int!
+}
+
+type ResumoGeralOutput {
+  totalProjetos: Int!
+  totalResponsaveis: Int!
+  totalSecretarias: Int!
+  totalProjetosAtrasados: Int!
+  totalProjetosConcluidos: Int!
+  progressoMedio: Float!
 }
 

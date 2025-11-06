@@ -46,12 +46,12 @@ public abstract class BaseEntity {
     @PrePersist
     public void prePersist() {
         dataCriacao = LocalDateTime.now();
-        usuarioCriacao = "admin"; //TODO: pegar usuario logado
+        usuarioCriacao = "admin";
     }
 
     @PreUpdate
     public void preUpdate() {
         dataAtualizacao = LocalDateTime.now();
-        usuarioAtualizacao = "admin"; //TODO: pegar usuario logado
+        usuarioAtualizacao = "admin";
     }
 }

@@ -12,13 +12,15 @@ import java.util.Map;
 
 @Component
 public class GraphQLExceptionHandler extends DataFetcherExceptionResolverAdapter {
+    private static final String STATUS = "status";
+    private static final String MESSAGE = "message";
 
     @Override
     protected GraphQLError resolveToSingleError(Throwable ex, DataFetchingEnvironment env) {
         if (ex instanceof InvalidStatusTransitionException) {
             Map<String, Object> extensions = new HashMap<>();
-            extensions.put("status", 400);
-            extensions.put("message", ex.getMessage());
+            extensions.put(STATUS, 400);
+            extensions.put(MESSAGE, ex.getMessage());
 
             return GraphqlErrorBuilder.newError(env)
                     .message(ex.getMessage())
@@ -29,8 +31,8 @@ public class GraphQLExceptionHandler extends DataFetcherExceptionResolverAdapter
 
         if (ex instanceof EntityNotFoundException) {
             Map<String, Object> extensions = new HashMap<>();
-            extensions.put("status", 404);
-            extensions.put("message", ex.getMessage());
+            extensions.put(STATUS, 404);
+            extensions.put(MESSAGE, ex.getMessage());
 
             return GraphqlErrorBuilder.newError(env)
                     .message(ex.getMessage())
@@ -40,8 +42,8 @@ public class GraphQLExceptionHandler extends DataFetcherExceptionResolverAdapter
         }
 
         Map<String, Object> extensions = new HashMap<>();
-        extensions.put("status", 500);
-        extensions.put("message", "Erro interno do servidor");
+        extensions.put(STATUS, 500);
+        extensions.put(MESSAGE, "Erro interno do servidor");
 
         return GraphqlErrorBuilder.newError(env)
                 .message("Erro interno do servidor")

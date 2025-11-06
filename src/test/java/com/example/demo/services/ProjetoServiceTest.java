@@ -31,10 +31,7 @@ import com.example.demo.services.impl.ProjetoServiceImpl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -66,7 +63,6 @@ class ProjetoServiceTest {
     private Secretaria secretaria;
     private ProjetoInput projetoInput;
     private PaginacaoInput paginacaoInput;
-    private StatusProjetoInput statusProjetoInput;
     private ProjetoFiltro filtro;
     private Set<Responsavel> responsaveis;
 
@@ -85,8 +81,7 @@ class ProjetoServiceTest {
         projetoInput = new ProjetoInput();
         projetoInput.setNome("Projeto Teste");
         projetoInput.setStatus(Status.INICIAR);
-        projetoInput.setResponsaveisIds(Arrays.asList(1L));
-        statusProjetoInput = statusProjetoInput.builder().novoStatus(Status.ANDAMENTO).build();
+        projetoInput.setResponsaveisIds(List.of(1L));
 
         paginacaoInput = new PaginacaoInput(0, 10);
         filtro = new ProjetoFiltro(null, null, null);
@@ -94,8 +89,8 @@ class ProjetoServiceTest {
 
     @Test
     void buscarTodosProjetos() {
-        Page<Projeto> page = new PageImpl<>(Arrays.asList(projeto));
-        Paginacao<Projeto> paginacao = new Paginacao<>(Arrays.asList(projeto), 1L, 1);
+        Page<Projeto> page = new PageImpl<>(Collections.singletonList(projeto));
+        Paginacao<Projeto> paginacao = new Paginacao<>(Collections.singletonList(projeto), 1L, 1);
 
         when(projetoRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(page);
         when(pageMapper.toPaginacao(page)).thenReturn(paginacao);
@@ -138,7 +133,7 @@ class ProjetoServiceTest {
 
     @Test
     void criarProjeto() {
-        when(responsavelRepository.findAllById(Arrays.asList(1L))).thenReturn(Arrays.asList(responsavel));
+        when(responsavelRepository.findAllById(List.of(1L))).thenReturn(Collections.singletonList(responsavel));
         when(projetoRepository.save(any(Projeto.class))).thenReturn(projeto);
 
         Projeto resultado = projetoService.criarProjeto(projetoInput);
@@ -146,7 +141,7 @@ class ProjetoServiceTest {
         assertNotNull(resultado);
         assertEquals(projeto.getNome(), resultado.getNome());
         assertEquals(projeto.getStatus(), resultado.getStatus());
-        verify(responsavelRepository, times(1)).findAllById(Arrays.asList(1L));
+        verify(responsavelRepository, times(1)).findAllById(List.of(1L));
         verify(projetoRepository, times(1)).save(any(Projeto.class));
     }
 

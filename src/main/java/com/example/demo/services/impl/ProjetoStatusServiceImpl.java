@@ -86,6 +86,7 @@ public class ProjetoStatusServiceImpl implements ProjetoStatusService {
             case ANDAMENTO -> iniciarProjeto(projeto, agora);
             case ATRASADO -> validarAtrasoPossivel(projeto, agora);
             case CONCLUIDO -> concluirProjetoSemIniciar(projeto, agora);
+            default -> throw new InvalidStatusTransitionException("Transição inválida de INICIAR para: " + novoStatus);
         }
     }
 
@@ -93,6 +94,7 @@ public class ProjetoStatusServiceImpl implements ProjetoStatusService {
         switch (novoStatus) {
             case INICIAR -> reverterInicioProjeto(projeto);
             case CONCLUIDO -> concluirProjeto(projeto, LocalDateTime.now());
+            default -> throw new InvalidStatusTransitionException("Transição inválida de ANDAMENTO para: " + novoStatus);
         }
     }
 
@@ -108,6 +110,7 @@ public class ProjetoStatusServiceImpl implements ProjetoStatusService {
         switch (novoStatus) {
             case ANDAMENTO -> reabrirProjetoParaAndamento(projeto, agora);
             case ATRASADO -> reabrirProjetoComoAtrasado(projeto, agora);
+            default -> throw new InvalidStatusTransitionException("Transição inválida de CONCLUIDO para: " + novoStatus);
         }
     }
 

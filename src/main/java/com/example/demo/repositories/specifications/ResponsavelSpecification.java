@@ -8,28 +8,34 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.util.Objects.nonNull;
+
 public class ResponsavelSpecification {
+
+    private ResponsavelSpecification() {
+        throw new IllegalStateException("Utility class");
+    }
 
     public static Specification<Responsavel> comFiltros(ResponsavelFiltro filtro) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filtro != null) {
-                if (filtro.nome() != null && !filtro.nome().isBlank()) {
+            if (nonNull(filtro)) {
+                if (nonNull(filtro.nome()) && !filtro.nome().isBlank()) {
                     predicates.add(criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("nome")),
                             "%" + filtro.nome().toLowerCase() + "%"
                     ));
                 }
 
-                if (filtro.email() != null && !filtro.email().isBlank()) {
+                if (nonNull(filtro.email()) && !filtro.email().isBlank()) {
                     predicates.add(criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("email")),
                             "%" + filtro.email().toLowerCase() + "%"
                     ));
                 }
 
-                if (filtro.cargo() != null && !filtro.cargo().isBlank()) {
+                if (nonNull(filtro.cargo()) && !filtro.cargo().isBlank()) {
                     predicates.add(criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("cargo")),
                             "%" + filtro.cargo().toLowerCase() + "%"
